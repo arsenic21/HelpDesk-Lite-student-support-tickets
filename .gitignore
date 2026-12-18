@@ -1,6 +1,8 @@
 node_modules/
-.env
-*.db
+data/*.db
+data/*.db-*
 *.sqlite
+.env
 *.log
 .DS_Store
+.claude/
