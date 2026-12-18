@@ -458,7 +458,7 @@ function renderTicket(focusId) {
 
   // Conversation
   const conversation = h('section', { class: 'card', 'aria-labelledby': 'conv-h' },
-    h('h2', { id: 'conv-h', text: `Replies (${replies.length})` }),
+    h('h2', { id: 'conv-h', tabindex: '-1', text: `Replies (${replies.length})` }),
     replies.length === 0
       ? h('p', { class: 'muted', text: 'No replies yet.' })
       : h('ol', { class: 'replies' }, replies.map((r) =>
@@ -482,7 +482,7 @@ function renderTicket(focusId) {
   if (isAgent()) {
     const agentReplied = replies.some((r) => r.author_role === 'agent');
     actions = h('section', { class: 'card actions', 'aria-labelledby': 'act-h' },
-      h('h2', { id: 'act-h', text: 'Agent actions' }),
+      h('h2', { id: 'act-h', tabindex: '-1', text: 'Agent actions' }),
       h('div', { id: 'action-msg', class: actionError ? 'alert alert-error' : 'visually-hidden', role: 'alert', tabindex: '-1' }, actionError || ''),
       closed ? h('p', { class: 'muted', text: 'Closed tickets cannot be changed.' }) : [
         h('form', { class: 'assign-form', onsubmit: (e) => {
@@ -512,7 +512,7 @@ function renderTicket(focusId) {
   // Student withdraw (Delete). Offered only to the owner while the ticket is Open; the server enforces the same rule.
   if (isStudent() && t.student_id === state.user.id && t.status === 'Open') {
     actions = h('section', { class: 'card actions', 'aria-labelledby': 'act-h' },
-      h('h2', { id: 'act-h', text: 'Withdraw ticket' }),
+      h('h2', { id: 'act-h', tabindex: '-1', text: 'Withdraw ticket' }),
       h('div', { id: 'action-msg', class: actionError ? 'alert alert-error' : 'visually-hidden', role: 'alert', tabindex: '-1' }, actionError || ''),
       confirmWithdraw
         ? h('div', { class: 'confirm-box', role: 'group', 'aria-labelledby': 'confirm-q' },
