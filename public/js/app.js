@@ -13,7 +13,7 @@ export const state = {
   flash: null,              // { type: 'success' | 'error' | 'info', text } shown once on the next view
   faqs: { items: [], q: '', category: '', loading: false, error: null },
   tickets: { items: [], q: '', category: '', status: '', assignee: '', loading: false, error: null, highlightId: null },
-  ticket: { data: null, loading: false, error: null, actionError: null, replyErrors: {}, busy: false },
+  ticket: { data: null, loading: false, error: null, actionError: null, replyErrors: {}, busy: false, confirmWithdraw: false },
   agents: [],
   newTicket: { errors: {}, message: null, submitting: false },
   auth: { errors: {}, message: null, submitting: false },
@@ -417,7 +417,7 @@ async function submitTicket(e) {
 // ---------------------------------------------------------------------------
 async function viewTicket() {
   const id = state.route.id;
-  setState('ticket', { data: null, loading: true, error: null, actionError: null, replyErrors: {} });
+  setState('ticket', { data: null, loading: true, error: null, actionError: null, replyErrors: {}, confirmWithdraw: false });
   mount($main, h('h1', { class: 'visually-hidden', text: `Ticket #${id}` }), h('p', { class: 'muted', text: 'Loading ticket…' }));
   try {
     const [data, agents] = await Promise.all([
@@ -434,7 +434,7 @@ async function viewTicket() {
 }
 
 function renderTicket(focusId) {
-  const { data, error, actionError, replyErrors, busy } = state.ticket;
+  const { data, error, actionError, replyErrors, busy, confirmWithdraw } = state.ticket;
   const back = h('a', { class: 'back-link', href: '#/tickets' }, '← Back to ', isAgent() ? 'queue' : 'my tickets');
 
   if (error) {
@@ -509,6 +509,28 @@ function renderTicket(focusId) {
       ]);
   }
 
+  // Student withdraw (Delete). Offered only to the owner while the ticket is Open; the server enforces the same rule.
+  if (isStudent() && t.student_id === state.user.id && t.status === 'Open') {
+    actions = h('section', { class: 'card actions', 'aria-labelledby': 'act-h' },
+      h('h2', { id: 'act-h', text: 'Withdraw ticket' }),
+      h('div', { id: 'action-msg', class: actionError ? 'alert alert-error' : 'visually-hidden', role: 'alert', tabindex: '-1' }, actionError || ''),
+      confirmWithdraw
+        ? h('div', { class: 'confirm-box', role: 'group', 'aria-labelledby': 'confirm-q' },
+            h('p', { id: 'confirm-q', tabindex: '-1' }, h('strong', { text: 'Withdraw this ticket?' }),
+              ' It will be deleted with its replies and history. This cannot be undone.'),
+            h('div', { class: 'btn-row' },
+              h('button', { type: 'button', class: 'btn btn-danger', id: 'withdraw-yes', disabled: busy, onclick: withdrawTicket },
+                busy ? 'Withdrawing…' : 'Yes, withdraw'),
+              h('button', { type: 'button', class: 'btn btn-ghost', disabled: busy,
+                onclick: () => { setState('ticket', { confirmWithdraw: false }); renderTicket('withdraw-btn'); } }, 'Cancel')))
+        : [
+            h('p', { class: 'hint', text: 'Solved it yourself or opened it by mistake? You can withdraw a ticket while it is still Open.' }),
+            h('button', { type: 'button', class: 'btn btn-danger-outline', id: 'withdraw-btn',
+              onclick: () => { setState('ticket', { confirmWithdraw: true, actionError: null }); renderTicket('confirm-q'); } },
+              'Withdraw ticket'),
+          ]);
+  }
+
   const historyEl = h('section', { class: 'card', 'aria-labelledby': 'hist-h' },
     h('h2', { id: 'hist-h', text: 'Status history' }),
     h('ol', { class: 'history' }, history.map((e) =>
@@ -554,6 +576,28 @@ async function doUpdate(patch, successText) {
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) return sessionExpired();
     setState('ticket', { busy: false, actionError: err.message });
+    renderTicket('action-msg');
+  }
+}
+
+async function withdrawTicket() {
+  const id = state.ticket.data.ticket.id;
+  setState('ticket', { busy: true, actionError: null });
+  renderTicket('withdraw-yes');
+  try {
+    await api.withdrawTicket(id);
+    setState('ticket', { data: null, busy: false, confirmWithdraw: false });
+    setState('tickets', { highlightId: null });
+    state.flash = { type: 'success', text: `Ticket #${id} was withdrawn and deleted.` };
+    announce(`Ticket ${id} withdrawn.`);
+    go('#/tickets');
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) return sessionExpired();
+    setState('ticket', { busy: false, confirmWithdraw: false, actionError: err.message });
+    // The ticket may have moved on (e.g. an agent started work): reload it so the page matches the server.
+    if (err instanceof ApiError && err.status === 422) {
+      try { setState('ticket', { data: await api.ticket(id) }); } catch { /* keep the old data */ }
+    }
     renderTicket('action-msg');
   }
 }

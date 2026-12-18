@@ -45,6 +45,8 @@ export const api = {
   ticket: (id) => request('GET', `/api/tickets/${encodeURIComponent(id)}`),
   createTicket: (data) => request('POST', '/api/tickets', data),
   updateTicket: (id, data) => request('PATCH', `/api/tickets/${encodeURIComponent(id)}`, data),
+  // Empty JSON body so the request carries Content-Type: application/json (the server's CSRF check).
+  withdrawTicket: (id) => request('DELETE', `/api/tickets/${encodeURIComponent(id)}`, {}),
   reply: (id, body) => request('POST', `/api/tickets/${encodeURIComponent(id)}/replies`, { body }),
   agents: () => request('GET', '/api/agents'),
 };

@@ -57,6 +57,8 @@ export function ticketsRouter(db) {
     setStatus: db.prepare('UPDATE tickets SET status = ?, updated_at = ? WHERE id = ?'),
     setAssignee: db.prepare('UPDATE tickets SET assignee_id = ?, updated_at = ? WHERE id = ?'),
     agentById: db.prepare("SELECT id, name FROM users WHERE id = ? AND role = 'agent'"),
+    // Replies and history rows go with it via ON DELETE CASCADE (foreign keys are on).
+    deleteTicket: db.prepare('DELETE FROM tickets WHERE id = ? AND student_id = ? AND status = ?'),
   };
 
   /** Load a ticket and enforce read access: agents see all, students only their own. */
@@ -246,6 +248,22 @@ export function ticketsRouter(db) {
     });
     const replyId = add();
     res.status(201).json({ id: replyId, ...detail(stmts.byId.get(ticket.id)) });
+  });
+
+  // ---------- DELETE /api/tickets/:id (the owning student withdraws a ticket) ----------
+  // Only while the ticket is still Open: once an agent has started work it stays on record.
+  // Agents cannot delete tickets, so support history is never erased.
+  router.delete('/:id', requireRole(ROLES.STUDENT), (req, res) => {
+    const ticket = loadTicketFor(req); // 400 bad id, 404 unknown, 403 someone else's ticket
+    if (ticket.status !== STATUS.OPEN) {
+      throw new HttpError(422,
+        `Only Open tickets can be withdrawn. This ticket is "${ticket.status}", so it stays on record.`,
+        { status: 'Ticket is no longer Open.' });
+    }
+    // The WHERE clause re-checks owner and status, so a ticket that changed meanwhile is not deleted.
+    const { changes } = stmts.deleteTicket.run(ticket.id, req.user.id, STATUS.OPEN);
+    if (changes !== 1) throw new HttpError(422, 'This ticket changed while you were withdrawing it. Reload and try again.');
+    res.status(204).end();
   });
 
   return router;

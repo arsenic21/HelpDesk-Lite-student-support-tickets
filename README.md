@@ -9,7 +9,7 @@ Students search a FAQ knowledge base, submit support tickets (Academic, IT, Regi
 | Front end | Semantic HTML, responsive CSS (Grid + Flexbox), vanilla JavaScript ES modules with one explicit `state` object |
 | Server | Node.js + Express 5, REST API, JSON |
 | Database | SQLite via `better-sqlite3`, stored in `data/helpdesk.db` (persists across restarts) |
-| Tests | Built-in Node test runner (`node:test`) + Supertest, 43 tests |
+| Tests | Built-in Node test runner (`node:test`) + Supertest, 48 tests |
 | Security | bcrypt hashing, parameterized SQL, `textContent`-only rendering + `escapeHTML` helper, HttpOnly + SameSite=Strict session cookie (express-session), CSP header |
 
 ---
@@ -74,6 +74,15 @@ Business rules (from the approved proposal):
 
 The updated status and replies appear both in the agent's queue and in the student's ticket view.
 
+### Delete: withdraw a ticket (students)
+On their own ticket a student can press **Withdraw ticket**, confirm in the page, and the ticket is deleted with its replies and history (`DELETE /api/tickets/:id`, `ON DELETE CASCADE`). They land on their list with a confirmation.
+
+* Only while the ticket is still **Open**. Once an agent has started work it stays on record: **422**.
+* Only the student who owns it: another student or any agent gets **403**, a logged-out user **401**.
+* Withdrawing frees a slot under the 5 open-ticket limit.
+
+Together with J2 (create), J1 (read) and J3 (update), this completes CRUD.
+
 ## 4. REST API
 
 All bodies are JSON. State-changing requests must send `Content-Type: application/json` (otherwise 415, a CSRF defence).
@@ -90,6 +99,7 @@ All bodies are JSON. State-changing requests must send `Content-Type: applicatio
 | `POST /api/tickets` | student | create a ticket | 201, 400, 401, 403, 422 |
 | `GET /api/tickets/:id` | owner or agent | `{ticket, history, replies, nextStatus}` | 200, 400, 401, 403, 404 |
 | `PATCH /api/tickets/:id` | agent | `{status?, assignee_id?}` | 200, 400, 401, 403, 404, 422 |
+| `DELETE /api/tickets/:id` | the owning student | withdraw a ticket while it is Open (send `{}` as the JSON body) | 204, 400, 401, 403, 404, 415, 422 |
 | `POST /api/tickets/:id/replies` | agent, or the owning student | `{body}` (1–2000 characters) | 201, 400, 401, 403, 404, 422 |
 | `GET /api/agents` | agent | list of agents for the assign menu | 200, 401, 403 |
 
@@ -131,7 +141,7 @@ src/
   middleware/auth.js  loadUser / requireAuth / requireRole
   routes/auth.js      register, login, logout, me
   routes/faqs.js      FAQ search
-  routes/tickets.js   ticket list/detail/create/update/replies, agents list
+  routes/tickets.js   ticket list/detail/create/update/withdraw/replies, agents list
 scripts/seed.js       npm run seed
 public/
   index.html          app shell (header, nav, live region, <main>)
@@ -139,7 +149,7 @@ public/
   js/app.js           state object, hash router, views
   js/api.js           fetch wrapper
   js/dom.js           safe DOM builder h(), escapeHTML, helpers
-tests/                auth, j1-browse, j2-submit, j3-update, security
+tests/                auth, j1-browse, j2-submit, j3-update, delete, security
 data/helpdesk.db      created at runtime (git-ignored)
 ```
 
