@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="HelpDesk Lite: search the FAQ, submit support tickets and follow their progress.">
+  <title>HelpDesk Lite: Student Support</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4ed8'/%3E%3Cpath d='M9 16h14M16 9v14' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/css/styles.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#/faqs">
+        <span class="brand-mark" aria-hidden="true">+</span>
+        <span>HelpDesk <strong>Lite</strong></span>
+      </a>
+      <nav class="site-nav" aria-label="Main">
+        <ul id="nav-links" class="nav-links"></ul>
+      </nav>
+      <div id="user-area" class="user-area"></div>
+    </div>
+  </header>
+
+  <!-- Announcements for screen readers (confirmations, errors) -->
+  <div id="live" class="visually-hidden" role="status" aria-live="polite"></div>
+
+  <main id="main" class="container" tabindex="-1">
+    <p class="loading">Loading…</p>
+    <noscript><p>HelpDesk Lite needs JavaScript enabled.</p></noscript>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>HelpDesk Lite · Student Support Ticketing · CSE362c / CSE5531 Fall 2026</p>
+    </div>
+  </footer>
+</body>
+</html>
