@@ -1,0 +1,68 @@
+# Test run at commit 960505a (before the Delete feature), 2026-12-18T21:09:15Z, node v26.15.1
+# Reproduce: git switch --detach 960505a; npm test
+
+
+> helpdesk-lite@1.0.0 test
+> node --test --test-reporter=spec --test-concurrency=1 tests/*.test.js
+
+▶ Authentication and sessions
+  ✔ students can register; password is stored as a bcrypt hash, never in plain text (174.2899ms)
+  ✔ a role sent by the browser is ignored: registering always creates a student (92.179ms)
+  ✔ registration validation: 400 for bad fields, 409 for a duplicate email (22.1431ms)
+  ✔ login sets an HttpOnly, SameSite session cookie (16.6586ms)
+  ✔ wrong password gives 401 with a generic message (16.7958ms)
+  ✔ GET /api/auth/me reflects the session; logout ends it (37.337ms)
+  ✔ state-changing requests must be JSON (CSRF defence): form posts get 415 (14.2058ms)
+✔ Authentication and sessions (376.801ms)
+▶ J1: browse / discover
+  ✔ GET /api/faqs?q=password&category=IT returns 200 JSON with matching FAQs only (69.0891ms)
+  ✔ FAQ category filter and invalid category (24.7895ms)
+  ✔ ticket list requires login (401) (12.7666ms)
+  ✔ a student sees only their own tickets (43.3331ms)
+  ✔ an agent sees the full queue (19.7712ms)
+  ✔ GET /api/tickets?status=open&category=IT filters (status is case-insensitive) (31.8651ms)
+  ✔ keyword search on tickets (20.3522ms)
+  ✔ GET /api/tickets/:id returns status, history and replies (25.524ms)
+  ✔ a student requesting someone else's ticket gets 403; unknown id 404; bad id 400 (49.7255ms)
+✔ J1: browse / discover (299.3354ms)
+▶ J2: create / submit a ticket
+  ✔ valid ticket: 201 with id, saved as Open with timestamps, appears in the list (97.5126ms)
+  ✔ missing fields → 400 with an error for each field (22.3611ms)
+  ✔ empty title, short title and overlong text → 400 (47.165ms)
+  ✔ length boundaries are accepted exactly at the limits (19.7393ms)
+  ✔ category and priority must come from the allowed lists → 400 (24.5223ms)
+  ✔ open-ticket limit: a 6th unfinished ticket is rejected with 422 (37.0125ms)
+  ✔ agents cannot submit tickets (403) and anonymous users get 401 (25.2375ms)
+  ✔ malformed JSON gives a controlled 400, no stack trace (21.9712ms)
+  ✔ a submitted ticket survives a server restart (SQLite file persistence) (58.5449ms)
+✔ J2: create / submit a ticket (356.2531ms)
+▶ J3: review / update (agents only)
+  ✔ full agent workflow: assign → reply → In Progress → Resolved → Closed (137.7642ms)
+  ✔ students cannot PATCH tickets, even their own (403), and the ticket is unchanged (28.1528ms)
+  ✔ skipping a status step is rejected with 422 (36.3298ms)
+  ✔ moving backwards is rejected with 422 (27.1973ms)
+  ✔ closing without an agent reply is rejected with 422 (41.3882ms)
+  ✔ starting work on an unassigned ticket assigns it to that agent (29.737ms)
+  ✔ assignee must be an agent (422) and well-formed (400) (49.5585ms)
+  ✔ closed tickets cannot be changed or replied to (422) (30.8064ms)
+  ✔ students may reply to their own ticket but not to someone else's (403); empty reply 400 (39.351ms)
+  ✔ GET /api/agents is agent-only (30.1051ms)
+✔ J3: review / update (agents only) (452.8333ms)
+▶ Security controls
+  ✔ SQL injection: hostile search text is treated as data, not SQL (118.6013ms)
+  ✔ SQL injection: hostile ticket fields are stored literally (22.6551ms)
+  ✔ no server-side SQL is built by concatenating request values (3.9911ms)
+  ✔ XSS: script in user input is returned as plain JSON text (client renders it with textContent) (26.9019ms)
+  ✔ XSS: escapeHTML helper neutralises HTML special characters (0.3057ms)
+  ✔ XSS: front-end code never assigns HTML strings to the DOM (1.9603ms)
+  ✔ security headers: CSP blocks inline script; no X-Powered-By (17.1693ms)
+  ✔ unknown API routes return controlled JSON 404 (13.9747ms)
+✔ Security controls (207.3678ms)
+ℹ tests 43
+ℹ suites 5
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4693.7557

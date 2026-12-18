@@ -1,0 +1,75 @@
+# Test run at the current version (after the Delete feature), 2026-12-18T21:08:53Z, node v26.15.1
+# Reproduce: npm test
+
+
+> helpdesk-lite@1.0.0 test
+> node --test --test-reporter=spec --test-concurrency=1 tests/*.test.js
+
+▶ Authentication and sessions
+  ✔ students can register; password is stored as a bcrypt hash, never in plain text (155.1159ms)
+  ✔ a role sent by the browser is ignored: registering always creates a student (92.0712ms)
+  ✔ registration validation: 400 for bad fields, 409 for a duplicate email (20.0115ms)
+  ✔ login sets an HttpOnly, SameSite session cookie (17.1146ms)
+  ✔ wrong password gives 401 with a generic message (17.3911ms)
+  ✔ GET /api/auth/me reflects the session; logout ends it (43.1604ms)
+  ✔ state-changing requests must be JSON (CSRF defence): form posts get 415 (15.3093ms)
+✔ Authentication and sessions (362.3575ms)
+▶ Delete: a student withdraws their own Open ticket
+  ✔ owner withdraws an Open ticket: 204, and the ticket, its replies and history are gone from the database (109.963ms)
+  ✔ business rule: a ticket that is no longer Open cannot be withdrawn (422) and is kept (46.0887ms)
+  ✔ only the owner may withdraw: other student 403, agent 403, anonymous 401; ticket unchanged (64.3001ms)
+  ✔ bad id 400, unknown id 404, non-JSON request 415 (CSRF defence) (45.5219ms)
+  ✔ withdrawing a ticket frees a slot under the 5 open-ticket limit (43.4444ms)
+✔ Delete: a student withdraws their own Open ticket (311.2086ms)
+▶ J1: browse / discover
+  ✔ GET /api/faqs?q=password&category=IT returns 200 JSON with matching FAQs only (70.6462ms)
+  ✔ FAQ category filter and invalid category (22.6002ms)
+  ✔ ticket list requires login (401) (11.9929ms)
+  ✔ a student sees only their own tickets (41.0034ms)
+  ✔ an agent sees the full queue (25.6477ms)
+  ✔ GET /api/tickets?status=open&category=IT filters (status is case-insensitive) (29.9942ms)
+  ✔ keyword search on tickets (21.1778ms)
+  ✔ GET /api/tickets/:id returns status, history and replies (26.474ms)
+  ✔ a student requesting someone else's ticket gets 403; unknown id 404; bad id 400 (48.2473ms)
+✔ J1: browse / discover (300.0337ms)
+▶ J2: create / submit a ticket
+  ✔ valid ticket: 201 with id, saved as Open with timestamps, appears in the list (101.0429ms)
+  ✔ missing fields → 400 with an error for each field (23.4236ms)
+  ✔ empty title, short title and overlong text → 400 (52.4049ms)
+  ✔ length boundaries are accepted exactly at the limits (19.9106ms)
+  ✔ category and priority must come from the allowed lists → 400 (23.5327ms)
+  ✔ open-ticket limit: a 6th unfinished ticket is rejected with 422 (35.209ms)
+  ✔ agents cannot submit tickets (403) and anonymous users get 401 (23.8712ms)
+  ✔ malformed JSON gives a controlled 400, no stack trace (20.3098ms)
+  ✔ a submitted ticket survives a server restart (SQLite file persistence) (61.6644ms)
+✔ J2: create / submit a ticket (363.7655ms)
+▶ J3: review / update (agents only)
+  ✔ full agent workflow: assign → reply → In Progress → Resolved → Closed (155.354ms)
+  ✔ students cannot PATCH tickets, even their own (403), and the ticket is unchanged (32.5338ms)
+  ✔ skipping a status step is rejected with 422 (36.2937ms)
+  ✔ moving backwards is rejected with 422 (25.9138ms)
+  ✔ closing without an agent reply is rejected with 422 (44.5164ms)
+  ✔ starting work on an unassigned ticket assigns it to that agent (34.1335ms)
+  ✔ assignee must be an agent (422) and well-formed (400) (49.3701ms)
+  ✔ closed tickets cannot be changed or replied to (422) (30.209ms)
+  ✔ students may reply to their own ticket but not to someone else's (403); empty reply 400 (40.8569ms)
+  ✔ GET /api/agents is agent-only (31.0411ms)
+✔ J3: review / update (agents only) (482.9009ms)
+▶ Security controls
+  ✔ SQL injection: hostile search text is treated as data, not SQL (109.4656ms)
+  ✔ SQL injection: hostile ticket fields are stored literally (22.2143ms)
+  ✔ no server-side SQL is built by concatenating request values (2.8123ms)
+  ✔ XSS: script in user input is returned as plain JSON text (client renders it with textContent) (33.7398ms)
+  ✔ XSS: escapeHTML helper neutralises HTML special characters (0.3139ms)
+  ✔ XSS: front-end code never assigns HTML strings to the DOM (1.3027ms)
+  ✔ security headers: CSP blocks inline script; no X-Powered-By (15.9264ms)
+  ✔ unknown API routes return controlled JSON 404 (13.6787ms)
+✔ Security controls (201.2716ms)
+ℹ tests 48
+ℹ suites 6
+ℹ pass 48
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5585.0269
