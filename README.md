@@ -23,7 +23,10 @@ npm install
 npm run seed      # creates data/helpdesk.db with demo users, FAQs and tickets (wipes existing data)
 npm start         # http://localhost:3000
 npm test          # runs all tests (uses an in-memory DB, does not touch data/helpdesk.db)
+npm run evidence  # regenerates evidence/http, evidence/validation and evidence/security on a temporary DB
 ```
+
+All evidence (HTTP contract, validation, security, quality and diagnosis) is in [`evidence/`](evidence/README.md).
 
 Optional environment variables: `PORT` (default 3000), `DB_FILE` (default `data/helpdesk.db`), `SESSION_SECRET` (set it so logins survive a restart; otherwise a random secret is used), `NODE_ENV=production` (adds the `Secure` flag to the cookie, so it needs HTTPS).
 
@@ -143,6 +146,8 @@ src/
   routes/faqs.js      FAQ search
   routes/tickets.js   ticket list/detail/create/update/withdraw/replies, agents list
 scripts/seed.js       npm run seed
+scripts/collect-evidence.js  npm run evidence (replays all scenarios, writes evidence/*)
+evidence/             HTTP, validation, security, quality, diagnosis and UI evidence
 public/
   index.html          app shell (header, nav, live region, <main>)
   css/styles.css      responsive styles
