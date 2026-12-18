@@ -15,4 +15,4 @@ Screenshots from the running app (Claude desktop browser pane, Chromium, 1211×9
 3. Open #1 (Open). In the side panel press **Withdraw ticket**, then **Yes, withdraw**. You land on the list with a confirmation and #1 is gone.
 4. Open #2 (In Progress). There is no Withdraw panel, because the ticket is no longer Open.
 
-Still to add (accessibility and compatibility step): the agent queue and J3 actions, the phone-width (375 px) layout, keyboard-only navigation, and Lighthouse/axe reports.
+Keyboard, phone-width (375 px) and accessibility results are in [`../quality/accessibility-compatibility.md`](../quality/accessibility-compatibility.md).

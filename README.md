@@ -28,7 +28,7 @@ npm run evidence  # regenerates evidence/http, evidence/validation and evidence/
 
 All evidence (HTTP contract, validation, security, quality and diagnosis) is in [`evidence/`](evidence/README.md).
 
-Optional environment variables: `PORT` (default 3000), `DB_FILE` (default `data/helpdesk.db`), `SESSION_SECRET` (set it so logins survive a restart; otherwise a random secret is used), `NODE_ENV=production` (adds the `Secure` flag to the cookie, so it needs HTTPS).
+Optional environment variables: `PORT` (default 3000), `DB_FILE` (default `data/helpdesk.db`), `SESSION_SECRET` (signs the session cookie; otherwise a random secret is used. Sessions are kept in server memory, so everyone must log in again after a restart either way; saved data is not affected), `NODE_ENV=production` (adds the `Secure` flag to the cookie, so it needs HTTPS).
 
 ## 2. Demo logins (created by `npm run seed`)
 
