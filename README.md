@@ -148,6 +148,8 @@ src/
 scripts/seed.js       npm run seed
 scripts/collect-evidence.js  npm run evidence (replays all scenarios, writes evidence/*)
 evidence/             HTTP, validation, security, quality, diagnosis and UI evidence
+docs/report.md        project report
+docs/demo-script.md   10-minute demo script and individual-defense checklist
 public/
   index.html          app shell (header, nav, live region, <main>)
   css/styles.css      responsive styles

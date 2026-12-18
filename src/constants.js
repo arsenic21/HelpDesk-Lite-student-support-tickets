@@ -1,6 +1,6 @@
 // Central place for every business rule and limit used by the server.
-// The front end has its own copy in public/js/constants.js (used only for hints;
-// the server is always the authority).
+// The front end reads these lists and limits from GET /api/meta (used only for form
+// hints and counters; the server is always the authority).
 
 export const ROLES = Object.freeze({ STUDENT: 'student', AGENT: 'agent' });
 
